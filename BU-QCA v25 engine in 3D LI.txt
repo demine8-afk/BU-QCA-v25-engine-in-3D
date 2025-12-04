@@ -1,0 +1,373 @@
+\section{Полный BU-LI лагранжиан для BUQCA-ядра}
+
+В этом разделе формулируем континуальную BU-LI теорию,
+которая соответствует актуальному BUQCA-ядру \texttt{BUQCAEngine3D}
+со следующими компонентами:
+видимый и скрытый спиноры, скалярная геометрия $A,N$,
+$\mathrm{U}(1)$-калибровочное поле и horizon-взаимодействие.
+
+\subsection{Поля и обозначения}
+
+Работаем в плоском пространстве Минковского $3+1$ с координатами
+\[
+x^\mu = (t, x^1,x^2,x^3), \qquad \mu = 0,1,2,3,
+\]
+и метрикой $\eta_{\mu\nu} = \mathrm{diag}(-1,+1,+1,+1)$.
+
+Поля:
+
+\begin{itemize}
+  \item Видимый спинор $\psi(x)$: 4‑компонентный Дираковский
+        спинор с электрическим зарядом $q$ под $\mathrm{U}(1)$.
+        В ядре это соответствует \texttt{PSI\_vis[...,0:spin\_dim]}
+        при \texttt{spin\_dim} = 2 или 4; в случае 4‑компонентного
+        представления удобно интерпретировать
+        $\psi = (L_\uparrow, L_\downarrow, R_\uparrow, R_\downarrow)$.
+
+  \item Скрытый спинор $\chi(x)$: 4‑компонентный спинор того же типа
+        и заряда $q$ (в ядре \texttt{PSI\_hid}).
+
+  \item Геометрические скаляры $A(x)$, $N(x)$:
+        одномерный масштабный фактор и лапс; в ядре — массивы
+        \texttt{A[x,y,z]}, \texttt{N[x,y,z]}.
+
+  \item Калибровочное $\mathrm{U}(1)$‑поле ${\cal A}_\mu(x)$,
+        с тензором поля
+        \[
+          F_{\mu\nu} = \partial_\mu {\cal A}_\nu - \partial_\nu {\cal A}_\mu.
+        \]
+        На решётке это аппроксимируется link‑фазами
+        \texttt{Ux,Uy,Uz} и плакетками (Wilson loops).
+
+  \item Ковариантная производная
+        \[
+          D_\mu = \partial_\mu + i q\,{\cal A}_\mu,
+        \]
+        действующая на $\psi$ и $\chi$.
+
+\end{itemize}
+
+Используем гамма‑матрицы $\gamma^\mu$, удовлетворяющие
+\[
+\{\gamma^\mu,\gamma^\nu\} = 2\eta^{\mu\nu},
+\qquad
+\bar\psi = \psi^\dagger \gamma^0,
+\quad
+\bar\chi = \chi^\dagger \gamma^0.
+\]
+
+\subsection{Структура лагранжиана}
+
+Полный лагранжиан зададим как
+\begin{equation}
+\mathcal{L}
+=
+\mathcal{L}_\psi
++ \mathcal{L}_\chi
++ \mathcal{L}_{A,N}
++ \mathcal{L}_{\text{gauge}}
++ \mathcal{L}_{\text{int}}
++ \mathcal{L}_{\text{hor}}.
+\label{eq:BU_full_L_total}
+\end{equation}
+
+Ниже распишем каждый блок.
+
+\subsubsection{Видимый и скрытый спиноры}
+
+Видимый спинор с минимальной $\mathrm{U}(1)$‑связью и
+эффективной массой, зависящей от $A,N$:
+\begin{equation}
+\mathcal{L}_\psi
+=
+\bar\psi\bigl(i\gamma^\mu D_\mu - m_{\text{vis}}(A,N)\bigr)\psi.
+\label{eq:BU_full_L_psi}
+\end{equation}
+Скрытый спинор:
+\begin{equation}
+\mathcal{L}_\chi
+=
+\bar\chi\bigl(i\gamma^\mu D_\mu - m_{\text{hid}}(A,N)\bigr)\chi.
+\label{eq:BU_full_L_chi}
+\end{equation}
+
+Эффективные массы видимого и скрытого секторов зависят от геометрии
+через
+\begin{align}
+m_{\text{vis}}(A,N)
+&=
+m_0
++ g_A^{\text{vis}}\Bigl(\frac{1}{A} - 1\Bigr)
++ g_N^{\text{vis}}\Bigl(\frac{1}{N} - 1\Bigr),
+\label{eq:BU_full_m_vis}
+\\
+m_{\text{hid}}(A,N)
+&=
+m_\chi
++ g_A^{\text{hid}}\Bigl(\frac{1}{A} - 1\Bigr)
++ g_N^{\text{hid}}\Bigl(\frac{1}{N} - 1\Bigr),
+\label{eq:BU_full_m_hid}
+\end{align}
+что соответствует раздельным параметрам \texttt{kappa\_A\_vis/hid},
+\texttt{kappa\_N\_vis/hid} в ядре (через связь с coin‑углом
+$\theta_{\text{eff}}$).
+
+\subsubsection{Скалярная геометрия $A,N$}
+
+Геометрические поля имеют каноническую кинетику и потенциалы:
+\begin{equation}
+\mathcal{L}_{A,N}
+=
+-\frac{1}{2}(\partial_\mu A)(\partial^\mu A)
+-\frac{1}{2}(\partial_\mu N)(\partial^\mu N)
+- U_A(A) - U_N(N).
+\label{eq:BU_full_L_geom}
+\end{equation}
+С потенциалами по мотивам дискретного потока:
+\begin{align}
+U_A(A)
+&=
+\mu_A \bigl(\ln A - A\bigr)
++ \frac{\lambda_A}{2}(A-1)^2,
+\label{eq:BU_full_UA}
+\\
+U_N(N)
+&=
+\mu_N \bigl(\ln N - N\bigr)
++ \frac{\lambda_N}{2}(N-1)^2.
+\label{eq:BU_full_UN}
+\end{align}
+Такая форма тянет $A,N$ к $1$ и предотвращает коллапс к нулю,
+а квадратичные части стабилизируют вакуум.
+
+\subsubsection{$\mathrm{U}(1)$‑калибровочное поле (Maxwell-блок)}
+
+Стандартный Maxwell‑блок, с возможной слабой зависимостью
+эффективной константы на геометрии:
+\begin{equation}
+\mathcal{L}_{\text{gauge}}
+=
+-\frac{1}{4}\,g_{\text{em}}(A,N)\,
+F_{\mu\nu}F^{\mu\nu},
+\label{eq:BU_full_L_gauge}
+\end{equation}
+где
+\begin{equation}
+g_{\text{em}}(A,N)
+=
+1
++ \xi_A\Bigl(\frac{1}{A}-1\Bigr)
++ \xi_N\Bigl(\frac{1}{N}-1\Bigr).
+\label{eq:BU_full_g_em}
+\end{equation}
+Вариация по ${\cal A}_\mu$ даёт
+\begin{equation}
+\partial_\mu\bigl(g_{\text{em}}(A,N)\,F^{\mu\nu}\bigr)
+=
+j^\nu,
+\qquad
+j^\nu = q\bigl(\bar\psi\gamma^\nu\psi + \bar\chi\gamma^\nu\chi\bigr),
+\label{eq:BU_full_Maxwell}
+\end{equation}
+что на решётке реализуется как toy‑Maxwell слой:
+\[
+\partial_t \vec E \approx \nabla\times\vec B - \alpha_E \vec j - \gamma_E \vec E,
+\qquad
+\vec B \sim \text{plaquettes},
+\]
+с $\alpha_E \propto g_{\text{em}}$ и зарядом \texttt{charge = q} в
+вычислении тока.
+
+\subsubsection{Геометрическое взаимодействие с материей и EM-энергией}
+
+Геометрия чувствует как скалярную плотность $\bar\psi\psi$, $\bar\chi\chi$,
+так и электромагнитную энергию через $g_{\text{em}}(A,N)$.
+Полезно отдельно выписать
+\begin{equation}
+\mathcal{L}_{\text{int}}
+=
+- \Bigl[
+   g_A^{\text{vis}}\Bigl(\frac{1}{A} - 1\Bigr)\bar\psi\psi
+ + g_N^{\text{vis}}\Bigl(\frac{1}{N} - 1\Bigr)\bar\psi\psi
+ + g_A^{\text{hid}}\Bigl(\frac{1}{A} - 1\Bigr)\bar\chi\chi
+ + g_N^{\text{hid}}\Bigl(\frac{1}{N} - 1\Bigr)\bar\chi\chi
+ \Bigr]
+ - \frac{1}{4}\bigl(g_{\text{em}}(A,N)-1\bigr)F_{\mu\nu}F^{\mu\nu},
+\label{eq:BU_full_L_int}
+\end{equation}
+понимая, что первые четыре члена входят в массы
+$m_{\text{vis}},m_{\text{hid}}$, а последний описывает обратную связь
+геометрии с EM‑энергией. В ядре это соответствует термам с
+\texttt{alpha\_g, alpha\_g\_hid, alpha\_em\_A, alpha\_em\_N}.
+
+\subsubsection{Horizon-взаимодействие между $\psi$ и $\chi$}
+
+Локальный, Лоренц-скалярный horizon‑куплер:
+\begin{equation}
+\mathcal{L}_{\text{hor}}
+=
+- \lambda(N)\,\bigl(\bar\psi\chi + \bar\chi\psi\bigr),
+\label{eq:BU_full_L_hor}
+\end{equation}
+где $\lambda(N)$ реализует ``закон горизонта'':
+\begin{equation}
+\lambda(N) = \lambda_0\,f(N),
+\qquad
+f(N) \approx
+\begin{cases}
+0, & N > N_{\text{cut}},\\[2pt]
+1, & N < N_{\text{cut}},
+\end{cases}
+\label{eq:BU_full_lambda_step}
+\end{equation}
+с возможной сглаженной аппроксимацией для дифференцируемости.
+На решётке блок \eqref{eq:BU_full_L_hor} даёт на (ψ,χ) локальный
+га\-миль\-то\-ни\-ан
+\(
+H_{\text{hor}} \propto \lambda(N)\sigma_x
+\)
+и унитарный шаг
+\(
+U_{\text{hor}} = e^{-i \lambda(N)\sigma_x \Delta t},
+\)
+который реализован в ядре как
+\[
+(\psi,\chi)
+\mapsto
+(\cos\varphi\,\psi - i\sin\varphi\,\chi,\,
+ -i\sin\varphi\,\psi + \cos\varphi\,\chi),\quad
+\varphi = \lambda(N)\Delta t.
+\]
+
+\subsection{Уравнения движения BU-LI}
+
+Вариация действия $S=\int d^4x\,\mathcal{L}$ по $\bar\psi,\bar\chi,
+{\cal A}_\mu,A,N$ даёт полный набор уравнений.
+
+\paragraph{Спинорные уравнения.} По $\bar\psi$:
+\begin{equation}
+\bigl(i\gamma^\mu D_\mu - m_{\text{vis}}(A,N)\bigr)\psi
+\;-\; \lambda(N)\,\chi
+= 0,
+\label{eq:BU_full_eom_psi}
+\end{equation}
+по $\bar\chi$:
+\begin{equation}
+\bigl(i\gamma^\mu D_\mu - m_{\text{hid}}(A,N)\bigr)\chi
+\;-\; \lambda(N)\,\psi
+= 0.
+\label{eq:BU_full_eom_chi}
+\end{equation}
+В движке эти уравнения реализуются в split-step приближении:
+coin+shift (Dirac‑часть) + horizon‑миксинг (член с $\lambda(N)$).
+
+\paragraph{Gauge-уравнения.} Вариация по ${\cal A}_\mu$:
+\begin{equation}
+\partial_\mu\bigl(g_{\text{em}}(A,N)\,F^{\mu\nu}\bigr)
+=
+j^\nu,
+\qquad
+j^\nu = q\bigl(\bar\psi\gamma^\nu\psi + \bar\chi\gamma^\nu\chi\bigr).
+\label{eq:BU_full_eom_gauge}
+\end{equation}
+В ядре это аппроксимируется toy‑Maxwell схемой
+\[
+\partial_t \vec E \approx \nabla\times\vec B - \alpha_E \vec j
+- \gamma_E \vec E,
+\qquad
+\partial_t \vec B \approx -\nabla\times\vec E,
+\]
+с током, вычисляемым из видимого сектора (и, при желании, скрытого)
+и зарядом \texttt{charge = q}.
+
+\paragraph{Геометрические уравнения.} По $A$:
+\begin{align}
+\partial_\mu\partial^\mu A
++ \frac{\partial U_A}{\partial A}
++ \frac{\partial m_{\text{vis}}}{\partial A}\,\bar\psi\psi
++ \frac{\partial m_{\text{hid}}}{\partial A}\,\bar\chi\chi
+- \frac{1}{4}\frac{\partial g_{\text{em}}}{\partial A} F_{\mu\nu}F^{\mu\nu}
+&= 0,
+\label{eq:BU_full_eom_A}
+\end{align}
+по $N$:
+\begin{align}
+\partial_\mu\partial^\mu N
++ \frac{\partial U_N}{\partial N}
++ \frac{\partial m_{\text{vis}}}{\partial N}\,\bar\psi\psi
++ \frac{\partial m_{\text{hid}}}{\partial N}\,\bar\chi\chi
+- \frac{1}{4}\frac{\partial g_{\text{em}}}{\partial N} F_{\mu\nu}F^{\mu\nu}
++ \frac{d\lambda}{dN}(\bar\psi\chi + \bar\chi\psi)
+&= 0.
+\label{eq:BU_full_eom_N}
+\end{align}
+
+При выборе
+\[
+\frac{\partial m_{\text{vis}}}{\partial A} = -\frac{g_A^{\text{vis}}}{A^2},
+\qquad
+\frac{\partial m_{\text{vis}}}{\partial N} = -\frac{g_N^{\text{vis}}}{N^2},
+\]
+и аналогично для $m_{\text{hid}}$, эти источники согласуются с
+членами $-\alpha_g\rho_{\text{vis}}^2 - \alpha_g^{\text{hid}}\rho_{\text{hid}}^2$
+и т.п. в дискретном потоке.
+
+\subsection{Связь с динамикой ядра BUQCAEngine3D}
+
+Ядро \texttt{BUQCAEngine3D} реализует:
+
+\begin{itemize}
+  \item Спинорную часть \eqref{eq:BU_full_eom_psi}–\eqref{eq:BU_full_eom_chi}
+        через split-step Dirac-walk (coin+shift) для видимого и скрытого
+        секторов с геометрически зависящими coin‑углами
+        $\theta_{\text{eff}}^{\text{vis/hid}}(A,N)$.
+
+  \item Horizon-блок \eqref{eq:BU_full_L_hor} через локальный
+        унитарный поворот $(\psi,\chi)\to(\psi',\chi')$ внутри области
+        $N\le N_{\text{cut}}$ с углом $\phi_{\text{horizon}}$.
+
+  \item Gauge-динамику \eqref{eq:BU_full_eom_gauge} в виде
+        решёточного toy‑Maxwell уравнения
+        \(
+          \partial_t \vec E = \nabla\times\vec B - \alpha_E\vec j
+          - \gamma_E \vec E
+        \),
+        с $j\propto q\,\mathrm{Im}(\psi^\dagger U\psi)$
+        и магнитными полями, построенными из плакеток (Wilson loops).
+        EM‑энергия $T_{\text{em}}\sim\tfrac12(E^2+B^2)$
+        входит в уравнения для $A,N$ через параметры
+        $\alpha_{\text{em}}^A, \alpha_{\text{em}}^N$.
+
+  \item Геометрическую часть \eqref{eq:BU_full_eom_A}–\eqref{eq:BU_full_eom_N}
+        в двух режимах:
+        \begin{itemize}
+          \item overdamped / gradient-flow:
+                \[
+                  \partial_\tau A = D_A\nabla^2A -\alpha_g\rho^2
+                                    -\alpha_g^{\text{hid}}\rho_{\text{hid}}^2
+                                    -\alpha_{\text{em}}^A T_{\text{em}}
+                                    +\mu(1/A-1),
+                \]
+                и аналогично для $N$, реализуемые методом
+                \texttt{step\_geometry()} как явный Эйлер.
+
+          \item wave-like:
+                \[
+                  \partial_t^2 A + \gamma_A\partial_t A
+                  \approx D_A\nabla^2A + \text{forces}_A,
+                \]
+                реализуемые в \texttt{step\_geometry\_wave()}
+                через явный second-order апдейт для $A,N$ и их
+                ``скоростей'' $A\_dot,N\_dot$.
+        \end{itemize}
+        Первый режим соответствует градиентному/релаксационному
+        пределу полной волновой динамики, второй — более близок
+        к лагранжианной форме.
+\end{itemize}
+
+Таким образом, лагранжиан \eqref{eq:BU_full_L_total} с блоками
+\eqref{eq:BU_full_L_psi}–\eqref{eq:BU_full_L_hor} задаёт полную
+BU-LI теорию, а \texttt{BUQCAEngine3D} представляет собой её
+каузальную дискретизацию в духе quantum cellular automaton, с
+возможностью выбирать между волновой и overdamped динамикой
+геометрии в зависимости от задач.
